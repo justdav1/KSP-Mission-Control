@@ -1,0 +1,16 @@
+directories:
+  output: dist
+  buildResources: build
+appId: com.davz.kspmissioncontrol
+productName: KSP Mission Control
+files:
+  - filter:
+      - index.html
+      - css/**/*
+      - js/**/*
+      - assets/**/*
+      - electron-main.js
+win:
+  target: portable
+  icon: assets/app_icon.ico
+electronVersion: 42.4.1

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KSP Mission Control Offline</title>
+  <link rel="stylesheet" href="css/style.css" />
+
+
+  <style>
+    /* ISS background for the agency hero */
+    .agency-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(11, 61, 145, 0.62), rgba(255, 255, 255, 0.38)),
+        url("https://images-assets.nasa.gov/image/iss056e201248/iss056e201248~orig.jpg") !important;
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+    }
+
+    body.dark-ui .agency-hero {
+      background:
+        linear-gradient(135deg, rgba(5, 8, 22, 0.88), rgba(11, 61, 145, 0.70)),
+        url("https://images-assets.nasa.gov/image/iss056e201248/iss056e201248~orig.jpg") !important;
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+    }
+
+    .agency-hero > * {
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+
+<body class="nasa-theme dark-ui">
+  <button id="themeToggleBtn" class="floating-theme-btn" type="button" title="Trocar tema">☀️</button>
+
+  <aside class="app-sidebar">
+    <div class="sidebar-logo">
+      <div id="sidebarLogoPreview" class="sidebar-logo-mark">KSP</div>
+      <div>
+        <strong id="sidebarAgencyName">KSP Agency</strong>
+        <span id="sidebarAgencyShort">Mission Control</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-link active" type="button" data-page="dashboard">🏠 <span data-i18n="navDashboard">Início</span></button>
+      <button class="nav-link" type="button" data-page="missions">🛰️ <span data-i18n="navMissions">Missões</span></button>
+      <button class="nav-link" type="button" data-page="vehicles">🚀 <span data-i18n="navVehicles">Veículos</span></button>
+      <button class="nav-link" type="button" data-page="astronauts">👨‍🚀 <span data-i18n="navAstronauts">Astronautas</span></button>
+      <button class="nav-link" type="button" data-page="agency">🏢 <span data-i18n="navAgency">Agência</span></button>
+      <button class="nav-link" type="button" data-page="settings">⚙️ <span data-i18n="navSettings">Configurações</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="languageToggleBtn" class="sidebar-language-btn" type="button">🌐 English</button>
+    </div>
+  </aside>
+
+  <main class="app-shell">
+    <section id="page-dashboard" class="page active">
+      <header class="page-header">
+        <div>
+          <p class="nasa-kicker">ALI Mission Database</p>
+          <h1 data-i18n="dashboardTitle">Início</h1>
+          <p data-i18n="dashboardSubtitle">Controle sua agência espacial localmente, sem internet e sem servidor.</p>
+        </div>
+
+        <button class="primary-btn" type="button" data-open-page="missions" data-i18n="openMissions">Abrir missões</button>
+      </header>
+
+      <section class="agency-hero">
+        <div class="agency-logo-card">
+          <div id="agencyLogoPreview" class="agency-logo-preview">KSP</div>
+        </div>
+
+        <div>
+          <p class="nasa-kicker" data-i18n="agencyProfile">Perfil da Agência Espacial</p>
+          <h2 id="agencyNameDisplay">KSP Space Agency</h2>
+          <p id="agencyDescriptionDisplay">Agência espacial offline do save no KSP.</p>
+
+          <div class="agency-info-grid">
+            <div>
+              <span data-i18n="shortName">Sigla</span>
+              <strong id="agencyShortDisplay">KSA</strong>
+            </div>
+
+            <div>
+              <span data-i18n="country">País</span>
+              <strong id="agencyCountryDisplay">Não definido</strong>
+            </div>
+
+            <div>
+              <span data-i18n="mainStation">Estação principal</span>
+              <strong id="agencyStationDisplay">Não definido</strong>
+            </div>
+
+            <div>
+              <span data-i18n="currentProgram">Programa atual</span>
+              <strong id="agencyProgramDisplay">Não definido</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats">
+        <div class="stat-card">
+          <span data-i18n="totalMissions">Total de missões</span>
+          <strong id="totalMissions">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span data-i18n="successes">Sucessos</span>
+          <strong id="successMissions">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span data-i18n="failures">Falhas</span>
+          <strong id="failedMissions">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span data-i18n="uniqueVehicles">Veículos únicos</span>
+          <strong id="vehicleCount">0</strong>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-header">
+          <div>
+            <p class="nasa-kicker" data-i18n="recentMissions">Missões recentes</p>
+            <h2 data-i18n="latestArchive">Últimos registros</h2>
+          </div>
+          <button class="secondary-btn" type="button" data-open-page="missions" data-i18n="manageMissions">Gerenciar missões</button>
+        </div>
+        <div id="recentMissions" class="mini-grid"></div>
+      </section>
+    </section>
+
+    <section id="page-missions" class="page">
+      <header class="page-header">
+        <div>
+          <p class="nasa-kicker" data-i18n="missionManagement">Gerenciamento de Missões</p>
+          <h1 data-i18n="navMissions">Missões</h1>
+          <p data-i18n="missionSubtitle">Cadastre, selecione e edite os detalhes do programa.</p>
+        </div>
+
+        <button id="openMissionModalBtn" class="primary-btn" type="button" data-i18n="newMission">+ Nova missão</button>
+      </header>
+
+      <section class="mission-manager-layout">
+        <section class="panel mission-list-panel">
+          <div class="section-header compact-header">
+            <div>
+              <p class="nasa-kicker" data-i18n="missionArchive">Arquivo de Missões</p>
+              <h2 data-i18n="archive">Arquivo</h2>
+            </div>
+          </div>
+
+          <div id="missionCards" class="mission-list-cards"></div>
+        </section>
+
+        <section id="missionDetails" class="mission-detail-view"></section>
+      </section>
+    </section>
+
+    <section id="page-vehicles" class="page">
+      <header class="page-header">
+        <div>
+          <p class="nasa-kicker" data-i18n="vehicleRegistry">Registro de Veículos</p>
+          <h1 data-i18n="navVehicles">Veículos</h1>
+          <p data-i18n="vehicleSubtitle">Guarde foguetes, cápsulas, aviões e estágios reutilizáveis.</p>
+        </div>
+      </header>
+
+      <section class="panel">
+        <form id="vehicleForm" class="compact-form">
+          <input id="vehicleName" type="text" data-i18n-placeholder="vehicleNamePlaceholder" placeholder="SLS / Orion / Booster 12" required />
+          <input id="vehicleType" type="text" data-i18n-placeholder="vehicleTypePlaceholder" placeholder="Foguete / Cápsula / Booster" />
+          <select id="vehicleStatus">
+            <option value="Active" data-i18n="active">Ativo</option>
+            <option value="Retired" data-i18n="retired">Aposentado</option>
+            <option value="Destroyed" data-i18n="destroyed">Destruído</option>
+          </select>
+          <button class="primary-btn" type="submit" data-i18n="addVehicle">Adicionar veículo</button>
+        </form>
+      </section>
+
+      <section id="vehiclesGrid" class="cards-grid"></section>
+    </section>
+
+    <section id="page-astronauts" class="page">
+      <header class="page-header">
+        <div>
+          <p class="nasa-kicker" data-i18n="crewRegistry">Registro de Tripulação</p>
+          <h1 data-i18n="navAstronauts">Astronautas</h1>
+          <p data-i18n="crewSubtitle">Registre kerbals, astronautas, status e funções.</p>
+        </div>
+      </header>
+
+      <section class="panel">
+        <form id="astronautForm" class="compact-form">
+          <input id="astronautName" type="text" data-i18n-placeholder="astronautNamePlaceholder" placeholder="Jebediah / Commander Davz" required />
+          <input id="astronautRole" type="text" data-i18n-placeholder="astronautRolePlaceholder" placeholder="Comandante / Piloto / Engenheiro" />
+          <select id="astronautStatus">
+            <option value="Active" data-i18n="active">Ativo</option>
+            <option value="In Training" data-i18n="inTraining">Em treinamento</option>
+            <option value="Retired" data-i18n="retired">Aposentado</option>
+            <option value="Lost" data-i18n="lost">Perdido em missão</option>
+          </select>
+          <button class="primary-btn" type="submit" data-i18n="addAstronaut">Adicionar astronauta</button>
+        </form>
+      </section>
+
+      <section id="astronautsGrid" class="cards-grid"></section>
+    </section>
+
+    <section id="page-agency" class="page">
+      <header class="page-header">
+        <div>
+          <p class="nasa-kicker" data-i18n="agencySettingsKicker">Configurações da agência</p>
+          <h1 data-i18n="editAgency">Editar agência</h1>
+          <p data-i18n="agencySubtitle">Personalize o centro de controle, logo e programa atual.</p>
+        </div>
+      </header>
+
+      <section class="panel">
+        <form id="agencyForm" class="mission-form">
+          <div class="form-grid">
+            <label>
+              <span data-i18n="agencyName">Nome da agência</span>
+              <input type="text" id="agencyName" name="name" data-i18n-placeholder="agencyNamePlaceholder" placeholder="NASA / ISA / Davz Space Agency" />
+            </label>
+
+            <label>
+              <span data-i18n="shortName">Sigla</span>
+              <input type="text" id="agencyShortName" name="shortName" placeholder="KSA / ISA / NASA" />
+            </label>
+
+            <label>
+              <span data-i18n="country">País</span>
+              <input type="text" id="agencyCountry" name="country" data-i18n-placeholder="countryPlaceholder" placeholder="Brazil / United States / International" />
+            </label>
+
+            <label>
+              <span data-i18n="mainStation">Estação principal</span>
+              <input type="text" id="agencyMainStation" name="mainStation" placeholder="ISS / Gateway / ISA" />
+            </label>
+
+            <label>
+              <span data-i18n="currentProgram">Programa atual</span>
+              <input type="text" id="agencyCurrentProgram" name="currentProgram" placeholder="Artemis / ISS / Flash" />
+            </label>
+
+            <label>
+              <span data-i18n="agencyLogo">Logo da agência</span>
+              <input type="file" id="agencyLogoInput" accept="image/*" />
+            </label>
+          </div>
+
+          <label>
+            <span data-i18n="agencyDescription">Descrição da agência</span>
+            <textarea id="agencyDescription" name="description" data-i18n-placeholder="agencyDescriptionPlaceholder" placeholder="Descreva sua agência espacial..."></textarea>
+          </label>
+
+          <div class="modal-actions">
+            <button class="primary-btn" type="submit" data-i18n="saveAgency">Salvar agência</button>
+          </div>
+        </form>
+      </section>
+    </section>
+
+    <section id="page-settings" class="page">
+      <header class="page-header">
+        <div>
+          <p class="nasa-kicker" data-i18n="systemSettings">System Settings</p>
+          <h1 data-i18n="navSettings">Configurações</h1>
+          <p data-i18n="settingsSubtitle">Tema, idioma e backup local do banco de dados offline.</p>
+        </div>
+      </header>
+
+      <section class="settings-grid">
+        <article class="panel">
+          <h2 data-i18n="appearance">Aparência</h2>
+          <p data-i18n="themeText">Escolha entre modo claro e modo escuro.</p>
+          <button id="settingsThemeBtn" class="secondary-btn" type="button">🌙 Dark</button>
+        </article>
+
+        <article class="panel">
+          <h2 data-i18n="language">Idioma</h2>
+          <p data-i18n="languageText">Alterna toda a interface entre português e inglês.</p>
+          <button id="settingsLanguageBtn" class="secondary-btn" type="button">🌐 English</button>
+        </article>
+
+        <article class="panel">
+          <h2 data-i18n="backup">Backup</h2>
+          <p data-i18n="backupText">Exporte ou importe seu banco local em JSON.</p>
+          <div class="modal-actions left">
+            <button id="exportDataBtn" class="secondary-btn" type="button" data-i18n="exportData">Exportar dados</button>
+            <button id="importDataBtn" class="secondary-btn" type="button" data-i18n="importData">Importar dados</button>
+            <input id="importDataInput" type="file" accept="application/json" hidden />
+          </div>
+        </article>
+
+        <article class="panel danger-panel">
+          <h2 data-i18n="dangerZone">Zona de perigo</h2>
+          <p data-i18n="resetText">Apaga todos os dados salvos neste navegador.</p>
+          <button id="resetDataBtn" class="danger-btn" type="button" data-i18n="resetData">Resetar dados</button>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <div id="missionModal" class="modal-overlay hidden">
+    <div class="mission-modal">
+      <div class="modal-head">
+        <div>
+          <p class="nasa-kicker" data-i18n="missionRegistration">Registro de Missão</p>
+          <h2 data-i18n="newMissionTitle">Nova missão</h2>
+        </div>
+        <button id="closeMissionModalBtn" class="close-modal" type="button">×</button>
+      </div>
+
+      <form id="missionForm" class="mission-form">
+        <div class="form-grid">
+          <label>
+            <span data-i18n="missionName">Nome da missão</span>
+            <input type="text" id="missionName" data-i18n-placeholder="missionNamePlaceholder" placeholder="Artemis I / Node One / Flash Test Flight" required />
+          </label>
+
+          <label>
+            <span data-i18n="program">Programa</span>
+            <input type="text" id="missionProgram" placeholder="Artemis / Flash / ISS / GMLV" />
+          </label>
+
+          <label>
+            <span data-i18n="vehicle">Veículo</span>
+            <input type="text" id="missionVehicle" placeholder="Orion / SLS / GMLV" />
+          </label>
+
+          <label>
+            <span data-i18n="date">Data</span>
+            <input type="date" id="missionDate" />
+          </label>
+
+          <label>
+            <span data-i18n="status">Status</span>
+            <select id="missionStatus">
+              <option value="Partial" data-i18n="partial">Parcial</option>
+              <option value="Success" data-i18n="success">Sucesso</option>
+              <option value="Failure" data-i18n="failure">Falha</option>
+              <option value="Aborted" data-i18n="aborted">Abortada</option>
+            </select>
+          </label>
+
+          <label>
+            <span data-i18n="missionType">Tipo de missão</span>
+            <select id="missionType">
+              <option value="Orbital">Orbital</option>
+              <option value="Station Assembly">Station Assembly</option>
+              <option value="Crew Transport">Crew Transport</option>
+              <option value="Lunar Flyby">Lunar Flyby</option>
+              <option value="Lunar Landing">Lunar Landing</option>
+              <option value="Reentry Test">Reentry Test</option>
+              <option value="Aircraft Test">Aircraft Test</option>
+            </select>
+          </label>
+
+          <label>
+            <span data-i18n="destination">Destino</span>
+            <input type="text" id="missionDestination" placeholder="LEO / Moon / Mars / ISS" />
+          </label>
+
+          <label>
+            <span data-i18n="crew">Tripulação</span>
+            <input type="text" id="missionCrew" placeholder="Uncrewed / 4 Kerbals" />
+          </label>
+
+          <label>
+            <span data-i18n="missionPhoto">Foto da missão</span>
+            <input type="file" id="missionImage" accept="image/*" />
+          </label>
+        </div>
+
+        <label>
+          <span data-i18n="objective">Objetivo da missão</span>
+          <textarea id="missionObjective" data-i18n-placeholder="objectivePlaceholder" placeholder="Ex: lançar o Node One para expandir a ISS..."></textarea>
+        </label>
+
+        <label>
+          <span data-i18n="result">Resultado</span>
+          <textarea id="missionResult" data-i18n-placeholder="resultPlaceholder" placeholder="Resultado inicial da missão..."></textarea>
+        </label>
+
+        <label>
+          <span data-i18n="notes">Notas técnicas</span>
+          <textarea id="missionNotes" data-i18n-placeholder="notesPlaceholder" placeholder="Perfil de reentrada, riscos, docking, RCS..."></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelMissionBtn" class="cancel-btn" data-i18n="cancel">Cancelar</button>
+          <button class="primary-btn" type="submit" data-i18n="saveMission">Salvar missão</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
